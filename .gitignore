@@ -1,2 +1,12 @@
 __pycache__/
+*.pyc
+.ipynb_checkpoints/
 .venv/
+.env
+
+# Datos: no los subo por ser grandes (si que subo de Bronze la EGIF y la lista de municipios del INE, además subo la carpeta "data/sample"), se puden regenerar con los scripts
+data/bronze/*
+!data/bronze/egif
+!data/bronze/ine
+data/silver
+data/gold
