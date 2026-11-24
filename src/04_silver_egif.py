@@ -132,7 +132,7 @@ if __name__ == "__main__":
     # ======================================================
     
     # Código INE de 5 cifras: 2 de provincia + 3 de municipio
-    df["cod_ine"] = (df["idprovincia"] * 1000 + df["idmunicipio"]).astype(str).str.zfill(5)
+    df["cod_ine"] = (df["idprovincia"].astype("Int64") * 1000 + df["idmunicipio"].astype("Int64")).astype(str).str.zfill(5)
     df["fecha"] = df["deteccion"].dt.normalize()
     df["superficie_total"] = df["sup_arbolada"] + df["sup_no_arbolada"]
     # EGIF agrupa las causas por centenas: 400 -> 4 (intencionado)
@@ -161,6 +161,8 @@ if __name__ == "__main__":
     print(f"Incendios en Galicia: {len(df)} | con concello válido: {df['concello_valido'].sum()}")
     print(f"Concellos distintos: {n_concellos}")
     assert n_concellos == 313, "Tras las equivalencias deberían quedar los 313 concellos actuales"
+    # Todos los códigos de concellos válidos tienen exactamente 5 dígitos
+    assert df.loc[df["concello_valido"], "cod_ine"].str.fullmatch(r"\d{5}").all(), "Hay códigos INE que no tienen 5 dígitos"
 
     # ======================================================
     # 9. NOMBRE DEL CONCELLO, SELECCIÓN DE COLUMNAS Y GUARDADO

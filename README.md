@@ -28,11 +28,11 @@ Para descargar los datos de AEMET hace falta una clave gratuita de [AEMET OpenDa
 
 ## Descarga de los datos
 
-AEMET y el padrón del INE se descargan solos al ejecutar los scripts. Los incendios de la EGIF y la lista de municipios del INE ya vienen incluidos en el repositorio. Solo hay que descargar a mano los límites municipales:
+AEMET y el padrón del INE se descargan solos al ejecutar los scripts. Los incendios de la EGIF y la lista de municipios del INE ya vienen incluidos en el repositorio (pesan unos 23 MB y no cambian). Solo hay que descargar a mano los límites municipales:
 
 **Límites municipales (CNIG)** → `data/bronze/cnig/`
 
-En el [Centro de Descargas del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/), dentro de *Límites municipales, provinciales y autonómicos*, descarga *Límites y Unidades Administrativas Actuales* en formato SHAPEFILE y guarda el ZIP sin descomprimir. No se incluye en el repositorio porque pesa 156 MB.
+En el [Centro de Descargas del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/), dentro de *Límites municipales, provinciales y autonómicos*, descarga *Límites y Unidades Administrativas Actuales* en formato SHAPEFILE y guarda el ZIP sin descomprimir. No se incluye en el repositorio porque pesa 157 MB.
 
 **Cómo se obtuvieron los ficheros incluidos.** Los incendios salen del [buscador de la EGIF](https://servicio.mapa.gob.es/incendios/Search/Publico), filtrando por Galicia y exportando en XML (Pif/Monte) los capítulos *Localización*, *Tiempos*, *Causas*, *Pérdidas* y *Condiciones de Peligro*. Como el buscador no exporta los 264.000 incendios de una vez, se descargaron en 14 tramos de años, cada uno en su subcarpeta (`1968_1972`, …, `2023`). La lista de municipios es el *Fichero completo* de [Relación de municipios y sus códigos](https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736177031&menu=ultiDatos&idp=1254734710990) del INE a 1 de enero de 2026.
 
@@ -57,12 +57,19 @@ python src/02_bronze_aemet.py
 python src/07_gold.py
 ```
 
-La descarga de AEMET tarda un rato; si se interrumpe, al volver a ejecutar el script continúa donde se quedó.
+La descarga de AEMET tarda entre media hora y una hora; si se interrumpe, al volver a ejecutar el script continúa donde se quedó.
 
 ## Resultado
 
-`data/gold/concello_dia.parquet`: una fila por concello y día entre 2009 y 2023 (1.714.614 filas), con la variable objetivo `incendio`, la meteorología de la estación más cercana, variables de sequedad, el historial de incendios del concello, su perfil demográfico y el calendario. El detalle de cada columna y de las decisiones de limpieza está en [docs/entregas/02_datos_y_preparacion.md](docs/entregas/02_datos_y_preparacion.md).
+`data/gold/concello_dia.parquet`: una fila por concello y día entre 2009 y 2023 (1.714.614 filas), con la variable objetivo `incendio`. La predicción del día D se emite a las 8:00 del día anterior, así que cada fila solo usa datos ya publicados a esa hora: la meteorología y la sequedad de cinco días antes (con la estación usada y su distancia), el historial de incendios publicado (hasta tres años antes), el último padrón publicado y el calendario. El detalle de cada columna y de las decisiones de limpieza está en [docs/entregas/02_datos_y_preparacion.md](docs/entregas/02_datos_y_preparacion.md).
 
 ## Fuentes
 
-Datos de la Estadística General de Incendios Forestales (MITECO), AEMET OpenData, Instituto Nacional de Estadística y Centro Nacional de Información Geográfica, utilizados con fines académicos y citando su origen.
+Datos reutilizados según las condiciones de cada fuente:
+
+- **Incendios:** Estadística General de Incendios Forestales, Ministerio para la Transición Ecológica y el Reto Demográfico ([aviso legal](https://www.miteco.gob.es/es/atencion-al-ciudadano/aviso-legal.html)).
+- **Meteorología:** Fuente: AEMET. Elaboración propia a partir de los valores climatológicos diarios de AEMET OpenData ([nota legal](https://www.aemet.es/es/nota_legal)).
+- **Población y municipios:** Elaboración propia con datos extraídos del sitio web del INE: www.ine.es ([aviso legal](https://ine.es/dyngs/AYU/es/index.htm?cid=125), CC BY 4.0).
+- **Límites municipales:** Centro Nacional de Información Geográfica, Instituto Geográfico Nacional ([política de datos](https://www.ign.es/web/politica-datos), licencia compatible con CC BY 4.0).
+
+Ninguna de estas instituciones participa en este trabajo ni lo respalda.

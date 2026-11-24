@@ -38,8 +38,8 @@ GRUPOS_65_O_MAS = [
     "De 85 a 89 años", "De 90 a 94 años", "De 95 a 99 años", "100 y más años",
 ]
 
-ANIO_INICIO = 2009  # Primer año del Gold
-ANIO_FIN_GOLD = 2023    # El padrón llega a 2022 pero 2023 va a tomar los valores de 2022
+# Primer año de padrón necesario: en enero de 2009, primer mes del Gold, el último padrón publicado era el de 2007 (el de cada año se publica a finales de enero del siguiente)
+ANIO_INICIO = 2007
 
 if __name__ == "__main__":
     # ======================================================
@@ -89,17 +89,11 @@ if __name__ == "__main__":
     assert (concellos_por_anio == 313).all(), "Algún año no tiene los 313 concellos"
 
     # ======================================================
-    # 6. TIPOS ENTEROS Y AÑO 2023
+    # 6. TIPOS ENTEROS
     # ======================================================
 
     # Al sumar, pandas pasó los recuentos a decimales, se convierten a enteros
     padron[["poblacion", "mayores_65"]] = padron[["poblacion", "mayores_65"]].astype(int)
-    padron["anio_dato"] = padron["anio"]
-
-    # La serie del INE termina en 2022, para 2023 se copian los valores de 2022
-    ultimo_anio = padron[padron["anio"] == padron["anio"].max()].copy()
-    ultimo_anio["anio"] = ANIO_FIN_GOLD
-    padron = pd.concat([padron, ultimo_anio], ignore_index=True)
 
     # ======================================================
     # 7. COMPROBACIÓN CON LA LISTA OFICIAL DE CONCELLOS

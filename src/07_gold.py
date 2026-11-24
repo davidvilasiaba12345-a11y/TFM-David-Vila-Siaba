@@ -39,6 +39,17 @@ UMBRAL_LLUVIA_MM = 1.0
 # Primer año con concello en los partes de la EGIF
 ANIO_INICIO_HISTORIAL = 1983
 
+"""
+Momento de emisión: la predicción del día D se emite a las 8:00 del día anterior (D-1). AEMET publica los valores climatológicos diarios con unos 4 días de retraso, así que
+a esa hora el último día con meteorología publicada es D-5
+"""
+RETRASO_AEMET_DIAS = 4
+DESFASE_METEO_DIAS = 1 + RETRASO_AEMET_DIAS
+
+# La EGIF se publica con alos de retraso: durante el año Y solo se conocen los incendios hasta el año Y-3
+RETRASO_EGIF_ANIOS = 3
+ANIOS_HISTORIAL = 5     # Años completos que suma el historial de cada concello
+
 if __name__ == "__main__":
     # ======================================================
     # 2. LECTURA DE LA CAPA SILVER
@@ -118,8 +129,9 @@ if __name__ == "__main__":
     meteo = (pd.MultiIndex.from_product([codigos, fechas_meteo], names=["cod_ine", "fecha"]).to_frame(index=False))
 
     for var in VARIABLES_METEO:
-        # Columnas vacías que se irán rellenando
+        # Columnas vacías que se irán rellenando: valor, estación de la que sale y distancia
         meteo[var] = np.nan
+        meteo[f"est_{var}"] = None
         meteo[f"dist_{var}"] = np.nan
 
     for rango in range(1, N_ESTACIONES_CERCANAS + 1):
@@ -134,6 +146,7 @@ if __name__ == "__main__":
             rellenar = meteo[var].isna() & candidatos[var].notna()
             meteo.loc[rellenar, var] = candidatos.loc[rellenar, var]
             meteo.loc[rellenar, f"dist_{var}"] = candidatos.loc[rellenar, "distancia_km"]
+            meteo.loc[rellenar, f"est_{var}"] = candidatos.loc[rellenar, "indicativo"]
 
         print(f"Rango {rango} aplicado")
 
@@ -148,56 +161,86 @@ if __name__ == "__main__":
     print(resumen_meteo.to_string())
 
     # ======================================================
-    # 7. VARIABLES DE SEQUEDAD
+    # 7. VARIABLES DE SEQUEDAD Y COBERTURA
     # ======================================================
+    # Se calculan para cada día X con ventanas que terminan en X (incluido). En la sección 8 se desplazan para usarlas solo cuando ya estarían publicadas
 
     meteo = meteo.sort_values(["cod_ine", "fecha"]).reset_index(drop=True)
+    cod = meteo["cod_ine"]
     lluvia_por_concello = meteo.groupby("cod_ine")["prec"]
 
-    # Lluvia acumulada en los 7 y 30 días anteriores
-    meteo["prec_7d"] = lluvia_por_concello.transform(lambda s: s.shift(1).rolling(7, min_periods=1).sum())      # shift(1) desplaza la serie un día
-    meteo["prec_30d"] = lluvia_por_concello.transform(lambda s: s.shift(1).rolling(30, min_periods=1).sum())
+    # Lluvia acumulada en los 7 y 30 días que terminan en X. Como sum() ignora los huecos, se guarda también cuántos días de la ventana tienen dato (cobertura)
+    meteo["prec_7d"] = lluvia_por_concello.transform(lambda s: s.rolling(7, min_periods=1).sum())
+    meteo["prec_7d_dias_con_dato"] = lluvia_por_concello.transform(lambda s: s.rolling(7, min_periods=1).count())
+    meteo["prec_30d"] = lluvia_por_concello.transform(lambda s: s.rolling(30, min_periods=1).sum())
+    meteo["prec_30d_dias_con_dato"] = lluvia_por_concello.transform(lambda s: s.rolling(30, min_periods=1).count())
 
-    # Días seguidos sin lluvia apreciable hasta el día anterior
-    llueve = meteo["prec"] >= UMBRAL_LLUVIA_MM
-    tramo = llueve.groupby(meteo["cod_ine"]).cumsum()   # cumsum() va sumando 1 en cada día de lluvia
-    secos_seguidos = (~llueve).astype(int).groupby([meteo["cod_ine"], tramo]).cumsum()
-    meteo["dias_sin_lluvia"] = secos_seguidos.groupby(meteo["cod_ine"]).shift(1)
+    # Días seguidos sin lluvia apreciable hasta X
+    sin_dato = meteo["prec"].isna()
+    corta_racha = (meteo["prec"] >= UMBRAL_LLUVIA_MM) | sin_dato
+    tramo = corta_racha.groupby(cod).cumsum()   # Cada corte abre un tramo nuevo
+    secos_seguidos = (meteo["prec"] < UMBRAL_LLUVIA_MM).astype(int).groupby([cod, tramo]).cumsum()
 
-    # ======================================================
-    # 8. UNIÓN DE LA METEOROLOGÍA CON EL GOLD
-    # ======================================================
-
-    columnas_meteo = ["cod_ine", "fecha"] + VARIABLES_METEO + ["prec_7d", "prec_30d", "dias_sin_lluvia"]
-    gold = gold.merge(meteo[columnas_meteo], on=["cod_ine", "fecha"], how="left", validate="one_to_one")
-
-    # ======================================================
-    # 9. HISTORIAL DE INCENDIOS DE CADA CONCELLO
-    # ======================================================
-
-    fechas_historial = pd.date_range(f"{ANIO_INICIO_HISTORIAL}-01-01", FECHA_FIN, freq="D")
-    historial = (pd.MultiIndex.from_product([codigos, fechas_historial], names=["cod_ine", "fecha"]).to_frame(index=False))
-
-    # 1 si ese concello tuvo al menos un incendio ese día (todo el periodo desde 1983)
-    dias_con_incendio = validos[["cod_ine", "fecha"]].drop_duplicates()
-    dias_con_incendio["hubo"] = 1
-    historial = historial.merge(dias_con_incendio, on=["cod_ine", "fecha"], how="left")
-    historial["hubo"] = historial["hubo"].fillna(0)
-
-    # Suma móvil de los días con incendio de los 365 y 1825 días anteriores
-    por_concello = historial.groupby("cod_ine")["hubo"]
-    historial["incendios_365d"] = por_concello.transform(lambda s: s.shift(1).rolling(365, min_periods=1).sum())
-    historial["incendios_5a"] = por_concello.transform(lambda s: s.shift(1).rolling(5 * 365, min_periods=1).sum())
-
-    gold = gold.merge(historial[["cod_ine", "fecha", "incendios_365d", "incendios_5a"]], on=["cod_ine", "fecha"], how="left", validate="one_to_one")
+    # Si el tramo empieza en día sin dato (o es el primero de la serie), la racha es desconocida y se deja vacía hasta que llueva
+    tramo_desconocido = sin_dato.groupby([cod, tramo]).transform("first") | (tramo == 0)
+    meteo["dias_sin_lluvia"] = secos_seguidos.where(~tramo_desconocido)
 
     # ======================================================
-    # 10. PERFIL DEL CONCELLO
+    # 8. DESFASE DE PUBLICACIÓN Y UNIÓN CON EL GOLD
     # ======================================================
+    """
+    Lo calculado para el día X está publicado a tiempo para predecir el día X + DESFASE_METEO_DIAS (con 5 días, la meteorología del 1 de julio se usa para predecir el
+    6 de julio). Se desplaza la fecha y se cruza con el Gold
+    """
+    variables_meteo_gold = VARIABLES_METEO + ["prec_7d", "prec_7d_dias_con_dato", "prec_30d", "prec_30d_dias_con_dato", "dias_sin_lluvia"]
+    columnas_estacion = [f"est_{v}" for v in VARIABLES_METEO] + [f"dist_{v}" for v in VARIABLES_METEO]
 
-    # Población, envejecimiento y densidad del concello en el año de cada fila
+    publicado = meteo[["cod_ine", "fecha"] + variables_meteo_gold + columnas_estacion].copy()
+    publicado["fecha_dato_meteo"] = publicado["fecha"]  # Día al que corresponde el dato
+    publicado["fecha"] = publicado["fecha"] + pd.Timedelta(days=DESFASE_METEO_DIAS)
+
+    # Sufijo "_ult" (último dato publicado): así no se confunden con la meteorología del propio día que se predice
+    publicado = publicado.rename(columns={v: f"{v}_ult" for v in variables_meteo_gold})
+
+    gold = gold.merge(publicado, on=["cod_ine", "fecha"], how="left", validate="one_to_one")
+
+    # ======================================================
+    # 9. HISTORIAL DE INCENDIOS YA PUBLICADO
+    # ======================================================
+    
+    # Durante el año Y solo se conocen los incendios hasta Y - RETRASO_EGIF_ANIOS, así que el historial se cuenta por años completos y se desplaza ese número de años
     gold["anio"] = gold["fecha"].dt.year
-    gold = gold.merge(concellos_anual[["cod_ine", "anio", "poblacion", "pct_mayores_65", "densidad"]], on=["cod_ine", "anio"], how="left", validate="many_to_one")
+
+    # Días con incendio de cada concello en cada año (un día con varios incendios cuenta una vez)
+    dias_con_incendio = validos[["cod_ine", "fecha"]].drop_duplicates()
+    dias_con_incendio["anio"] = dias_con_incendio["fecha"].dt.year
+    por_anio = dias_con_incendio.groupby(["cod_ine", "anio"]).size()
+
+    # Rejilla concello x año para que los años sin incendios cuenten como 0
+    anios = range(ANIO_INICIO_HISTORIAL, FECHA_FIN.year + 1)
+    rejilla_anios = pd.MultiIndex.from_product([codigos, anios], names=["cod_ine", "anio"])
+    historial = (por_anio.reindex(rejilla_anios, fill_value=0).rename("incendios_ultimo_anio_publicado").reset_index())
+
+    # Suma de los últimos ANIOS_HISTORIAL años (solo cuando están todos)
+    historial["incendios_5a_publicados"] = (historial.groupby("cod_ine")["incendios_ultimo_anio_publicado"].transform(
+        lambda s: s.rolling(ANIOS_HISTORIAL, min_periods=ANIOS_HISTORIAL).sum()
+    ))
+
+    # Los incendios del año A se conocen a partir del año A + RETRASO_EGIF_ANIOS
+    historial["anio"] = historial["anio"] + RETRASO_EGIF_ANIOS
+
+    gold = gold.merge(historial, on=["cod_ine", "anio"], how="left", validate="many_to_one")
+
+    # ======================================================
+    # 10. PERFIL DEL CONCELLO (ÚLTIMO PADRÓN PUBLICADO)
+    # ======================================================
+    """
+    El padrón a 1 de enero del año A se publica a finales de enero de A+1: en enero del año Y el último publicado es el de Y-2, y el resto del año, el de Y-1.
+    "anio_dato" guarda qué año de padrón se usa en cada fila
+    """
+    gold["anio_dato"] = gold["anio"] - 1 - (gold["fecha"].dt.month == 1).astype(int)
+    perfil = (concellos_anual[["cod_ine", "anio", "poblacion", "pct_mayores_65", "densidad"]].rename(columns={"anio": "anio_dato"}))
+    gold = gold.merge(perfil, on=["cod_ine", "anio_dato"], how="left", validate="many_to_one")
 
     # ======================================================
     # 11. CALENDARIO
@@ -216,6 +259,12 @@ if __name__ == "__main__":
     duplicados = gold.duplicated(subset=["cod_ine", "fecha"]).sum()
     print(f"\nFilas duplicadas (concello y día): {duplicados}")
     assert duplicados == 0, "Hay concellos con más de una fila el mismo día"
+    # Los códigos INE conservan sus 5 dígitos
+    assert gold["cod_ine"].str.fullmatch(r"\d{5}").all(), "Hay códigos INE que no tienen 5 dígitos"
+    # Ninguna fila usa meteorología posterior al último día publicado
+    assert ((gold["fecha"] - gold["fecha_dato_meteo"]).dt.days == DESFASE_METEO_DIAS).all(), "Hay meteorología más reciente que la publicada en el momento de la predicción"
+    # Ninguna fila usa un padrón que todavía no se había publicado
+    assert (gold["anio_dato"] < gold["anio"]).all(), "Hay filas con un padrón aún no publicado"
     print(f"Forma del Gold: {gold.shape}")
     print("\nVacíos por columna (solo las que tienen alguno):")
     vacios = gold.isna().sum()
