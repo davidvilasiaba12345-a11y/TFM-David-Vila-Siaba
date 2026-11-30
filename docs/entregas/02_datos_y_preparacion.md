@@ -83,14 +83,14 @@ En la capa Silver aparecieron varios problemas concretos que conviene dejar por 
 
 | Bloque | Columnas | Qué significan |
 |---|---|---|
-| Identificación | `cod_ine`, `fecha`, `anio` | Concello (código INE de 5 dígitos) y día que se predice (D) |
+| Identificación | `cod_ine`, `concello`, `fecha`, `anio` | Concello (código INE de 5 dígitos y nombre oficial) y día que se predice (D). El nombre no es una variable del modelo: sirve para mostrar la salida en el producto |
 | **Variable objetivo** | `incendio` | 1 si el día D hubo al menos un incendio en el concello, 0 si no |
 | Solo para análisis | `n_incendios`, `superficie_quemada` | Número de incendios y hectáreas quemadas el día D. No se usan como predictoras, porque solo se conocen una vez ocurrido el incendio |
 | Meteorología publicada | `tmax_ult`, `tmin_ult`, `tmed_ult`, `prec_ult`, `velmedia_ult`, `racha_ult`, `hrMedia_ult`, `hrMin_ult` | Meteorología del último día publicado (D-5): temperaturas (°C), lluvia (mm), viento medio y racha (m/s) y humedad media y mínima (%) |
 | Sequedad publicada | `prec_7d_ult`, `prec_30d_ult`, `dias_sin_lluvia_ult` | Lluvia acumulada en los 7 y 30 días que terminan en D-5 y días seguidos sin lluvia apreciable (≥ 1 mm) hasta D-5 |
 | Cobertura | `prec_7d_dias_con_dato_ult`, `prec_30d_dias_con_dato_ult` | Cuántos días de cada ventana de lluvia tienen dato, para saber si una suma esconde huecos |
 | Trazabilidad meteorológica | `fecha_dato_meteo`, `est_<variable>`, `dist_<variable>` | Día del que sale la meteorología (siempre D-5) y, para cada variable, la estación de AEMET que aportó el dato y su distancia al concello (km) |
-| Historial publicado | `incendios_ultimo_anio_publicado`, `incendios_5a_publicados` | Días con incendio en el concello en el último año publicado (Y-3) y en los cinco años publicados (de Y-7 a Y-3) |
+| Historial publicado | `incendios_ultimo_anio_publicado`, `incendios_5a_publicados`, `incendios_mes_10a_publicados` | Días con incendio en el concello en el último año publicado (Y-3) y en los cinco años publicados (de Y-7 a Y-3), y media de días con incendio en ese mes del año durante los 10 últimos años publicados (de Y-12 a Y-3) |
 | Perfil del concello | `poblacion`, `pct_mayores_65`, `densidad`, `anio_dato` | Habitantes, porcentaje de mayores de 65 años y habitantes por km² según el último padrón publicado, y año de ese padrón |
 | Calendario | `mes`, `dia_semana`, `fin_de_semana`, `dia_del_anio` | Momento del año y de la semana del día D, que sí se conoce de antemano |
 
@@ -98,7 +98,7 @@ La meteorología de cada concello se toma, para cada variable y día, de **la es
 
 Los huecos se tratan de forma explícita. En el recuento de días seguidos sin lluvia, un día sin dato de precipitación no cuenta como día seco: corta la racha, y la racha que empieza en él queda vacía hasta que vuelve a llover (en el Gold ocurre en 4 filas). En las sumas de lluvia de 7 y 30 días, que ignoran los días sin dato, las columnas de cobertura indican cuántos días de la ventana lo tenían.
 
-Todas las variables se calculan primero para el día en que se miden y después se desplazan a la fecha en que ya estarían publicadas: la meteorología, cinco días; el historial de incendios, tres años, y el padrón, uno o dos años. Por eso la meteorología se prepara desde 2008, el historial desde 1983 y el padrón desde 2007, aunque esos años no aparezcan como filas. El Gold tiene 46 columnas.
+Todas las variables se calculan primero para el día en que se miden y después se desplazan a la fecha en que ya estarían publicadas: la meteorología, cinco días; el historial de incendios, tres años, y el padrón, uno o dos años. Por eso la meteorología se prepara desde 2008, el historial desde 1983 y el padrón desde 2007, aunque esos años no aparezcan como filas. El Gold tiene 48 columnas: durante la entrega 3 se añadieron la tasa histórica de cada concello por mes (`incendios_mes_10a_publicados`), que también sirve de baseline del modelo, y el nombre del concello.
 
 La clase positiva es muy minoritaria: hay incendio en 32.815 filas, el **1,91%**, y habrá que tenerlo en cuenta al entrenar y evaluar. Un primer vistazo ya muestra el peso del factor humano: los sábados y domingos hay incendio en torno al 2,0% de los días, frente al 1,8–1,9% entre semana. El Gold se usará en la fase de Machine Learning para entrenar y comparar modelos interpretables, separando los datos por tiempo (años anteriores para entrenar, los más recientes para validar).
 

@@ -1,0 +1,7 @@
+{
+  "num_leaves": 100,
+  "learning_rate": 0.01091741765012114,
+  "n_estimators": 382,
+  "colsample_bytree": 0.7607936510440825,
+  "class_weight": null
+}

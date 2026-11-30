@@ -50,6 +50,9 @@ DESFASE_METEO_DIAS = 1 + RETRASO_AEMET_DIAS
 RETRASO_EGIF_ANIOS = 3
 ANIOS_HISTORIAL = 5     # Años completos que suma el historial de cada concello
 
+# Años publicados que se promedian para la tasa de incendios de cada concello en cada mes
+ANIOS_TASA_MES = 10
+
 if __name__ == "__main__":
     # ======================================================
     # 2. LECTURA DE LA CAPA SILVER
@@ -210,10 +213,12 @@ if __name__ == "__main__":
     
     # Durante el año Y solo se conocen los incendios hasta Y - RETRASO_EGIF_ANIOS, así que el historial se cuenta por años completos y se desplaza ese número de años
     gold["anio"] = gold["fecha"].dt.year
+    gold["mes"] = gold["fecha"].dt.month
 
     # Días con incendio de cada concello en cada año (un día con varios incendios cuenta una vez)
     dias_con_incendio = validos[["cod_ine", "fecha"]].drop_duplicates()
     dias_con_incendio["anio"] = dias_con_incendio["fecha"].dt.year
+    dias_con_incendio["mes"] = dias_con_incendio["fecha"].dt.month
     por_anio = dias_con_incendio.groupby(["cod_ine", "anio"]).size()
 
     # Rejilla concello x año para que los años sin incendios cuenten como 0
@@ -231,6 +236,23 @@ if __name__ == "__main__":
 
     gold = gold.merge(historial, on=["cod_ine", "anio"], how="left", validate="many_to_one")
 
+    # Media de días con incendio de cada concello en cada mes del año, en los ANIOS_TASA_MES últimos años publicados
+    por_anio_mes = dias_con_incendio.groupby(["cod_ine", "anio", "mes"]).size()
+
+    # Rejilla concello x año x mes, para que los meses sin incendios cuenten como 0
+    rejilla_anio_mes = pd.MultiIndex.from_product([codigos, anios, range(1, 13)], names=["cod_ine", "anio", "mes"])
+    tasa_mes = (por_anio_mes.reindex(rejilla_anio_mes, fill_value=0).rename("dias_incendio_mes").reset_index().sort_values(["cod_ine", "mes", "anio"]))
+
+    # Para cada concello y mes, media móvil de los últimos ANIOS_TASA_MES años (se ordena por año dentro de cada concello y mes antes de calcularla)
+    tasa_mes["incendios_mes_10a_publicados"] = (tasa_mes.groupby(["cod_ine", "mes"])["dias_incendio_mes"].transform(lambda s: s.rolling(
+        ANIOS_TASA_MES, min_periods=ANIOS_TASA_MES
+    ).mean()))
+
+    # Igual que el resto del historial: los datos del año A se conocen en A + RETRASO_EGIF_ANIOS
+    tasa_mes["anio"] = tasa_mes["anio"] + RETRASO_EGIF_ANIOS
+
+    gold = gold.merge(tasa_mes[["cod_ine", "anio", "mes", "incendios_mes_10a_publicados"]], on=["cod_ine", "anio", "mes"], how="left", validate="many_to_one")
+
     # ======================================================
     # 10. PERFIL DEL CONCELLO (ÚLTIMO PADRÓN PUBLICADO)
     # ======================================================
@@ -242,12 +264,14 @@ if __name__ == "__main__":
     perfil = (concellos_anual[["cod_ine", "anio", "poblacion", "pct_mayores_65", "densidad"]].rename(columns={"anio": "anio_dato"}))
     gold = gold.merge(perfil, on=["cod_ine", "anio_dato"], how="left", validate="many_to_one")
 
+    # Nombre oficial del concello, para mostrarlo en el producto (no es una vaiable del modelo)
+    gold = gold.merge(concellos_geo[["cod_ine", "concello"]], on="cod_ine", how="left", validate="many_to_one")
+
     # ======================================================
     # 11. CALENDARIO
     # ======================================================
 
     # El factor humano tiene un patrón semanal y estacional
-    gold["mes"] = gold["fecha"].dt.month
     gold["dia_semana"] = gold["fecha"].dt.day_of_week
     gold["fin_de_semana"] = (gold["dia_semana"] >= 5).astype(int)
     gold["dia_del_anio"] = gold["fecha"].dt.day_of_year
@@ -265,6 +289,8 @@ if __name__ == "__main__":
     assert ((gold["fecha"] - gold["fecha_dato_meteo"]).dt.days == DESFASE_METEO_DIAS).all(), "Hay meteorología más reciente que la publicada en el momento de la predicción"
     # Ninguna fila usa un padrón que todavía no se había publicado
     assert (gold["anio_dato"] < gold["anio"]).all(), "Hay filas con un padrón aún no publicado"
+    # Todos los concellos tienen nombre
+    assert gold["concello"].notna().all(), "Hay concellos sin nombre en el Gold"
     print(f"Forma del Gold: {gold.shape}")
     print("\nVacíos por columna (solo las que tienen alguno):")
     vacios = gold.isna().sum()
