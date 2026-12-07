@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title>PIROGAL — Mockup de la pantalla principal</title>
+        <link rel="stylesheet" href="estilos.css">
+    </head>
+    <body>
+        <!-- ===== CABECERA: qué día se predice y hasta cuándo llegan los datos-->
+         <header>
+            <div class="logo">PIRO<span>GAL</span></div>
+            <div class="titulo">Prioridad de vigilancia por riesgo de incendio forestal · Galicia</div>
+            <div class="cab-der">
+                Predicción para el <b>domingo 14 de agosto de 2022</b><br>
+                Emitida el sábado 13 a las 08:00 · Meteorología hasta el 9 de agosto (AEMET) · Incendios hasta 2019
+            </div>
+         </header>
+         <div class="cuerpo">
+            <!-- ===== LATERAL: FILTROS Y ACCIONES ===== -->
+             <aside>
+                <div>
+                    <h3>Día</h3>
+                    <div class="control"><span>Dom 14 ago 2022</span><span>▾</span></div>
+                </div>
+                <div>
+                    <h3>Provincia</h3>
+                    <div class="control"><span>Todas</span><span>▾</span></div>
+                </div>
+                <div>
+                    <h3>Nivel del concello</h3>
+                    <div class="check"><span class="caja" style="background: var(--alto)"></span>Alto (31)</div>
+                    <div class="check"><span class="caja" style="background: var(--medio)"></span>Medio (63)</div>
+                    <div class="check"><span class="caja" style="background: var(--bajo); border: 1px solid #CFCBC3"></span>Bajo (219)</div>
+                </div>
+                <div>
+                    <h3>Buscar concello</h3>
+                    <div class="control"><span style="color: #9A9EA5">Nombre del concello…</span><span>⌕</span></div>
+                </div>
+                <div class="boton boton-principal">Descargar lista prioritaria</div>
+                <div class="boton boton-secundario">Imprimir parte del día</div>
+                <div class="nota">
+                    La posición indica <b>dónde conviene vigilar más</b>, no qué concellos arderán.
+                    ⚠ marca los concellos cuya estación meteorológica está lejos o a los que les faltan datos.<br><br>
+                    Fuentes: EGIF (MITECO), AEMET, INE y CNIG.
+                </div>
+             </aside>
+             <main>
+                <!-- ===== TARJETAS RESUMEN: cómo viene el día en toda Galicia ===== -->
+                 <section class="kpis">
+                    <div class="kpi nivel-dia">
+                        <div class="etiqueta">Nivel de riesgo para Galicia</div>
+                        <div class="valor">MUY ALTO</div>
+                        <div class="escala">
+                            <div class="encendido"></div><div class="encendido"></div><div class="encendido"></div><div class="encendido"></div>
+                        </div>
+                        <div class="detalle-kpi">Bajo · Moderado · Alto · <b style="color: #fff">Muy alto</b> — en 2022-2023, los días de este nivel ardieron de media 11 concellos</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="etiqueta">Concellos en nivel alto</div>
+                        <div class="valor">31</div>
+                        <div class="detalle-kpi">El 10% de mayor riesgo del día</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="etiqueta">Provincia con más prioritarios</div>
+                        <div class="valor">Ourense</div>
+                        <div class="detalle-kpi">13 de los 31 concellos de nivel alto</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="etiqueta">Días sin lluvia (media)</div>
+                        <div class="valor">25</div>
+                        <div class="detalle-kpi">Hasta el 9 de agosto, último dato publicado</div>
+                    </div>
+                </section>
+
+                <!-- ===== FILA CENTRAL: dónde (mapa) y en qué orden (tabla) ===== -->
+                <section class="fila">
+                    <div class="panel mapa">
+                        <h2>Mapa de prioridad por concello</h2>
+                        <div class="subtitulo">Haz clic en un concello para ver su detalle · números: posición en el ranking</div>
+                        <img src="../img/mapa_prioridad.png" alt="Mapa de los 313 concellos de Galicia coloreados por nivel de prioridad">
+                        <div class="leyenda">
+                            <span><i class="caja" style="background: var(--alto)"></i>Alto · top 10%</span>
+                            <span><i class="caja" style="background: var(--medio)"></i>Medio · 10–30%</span>
+                            <span><i class="caja" style="background: var(--bajo); border: 1px solid #CFCBC3"></i>Bajo</span>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h2>Concellos prioritarios</h2>
+                        <div class="subtitulo">Ordenados por riesgo para el domingo 14 · cambio respecto a la predicción de ayer</div>
+                        <table>
+                            <tr><th>Pos.</th><th>Concello</th><th>Cambio</th><th>Qué lo explica</th></tr>
+                            <tr><td class="posicion">1</td><td><b>Carballo</b><div class="provincia">A Coruña</div></td><td><span class="igual">=</span></td><td class="explica">26 días sin lluvia · historial muy alto</td></tr>
+                            <tr><td class="posicion">2</td><td><b>A Pobra de Trives</b><div class="provincia">Ourense</div></td><td><span class="igual">=</span></td><td class="explica">26 días sin lluvia · historial muy alto</td></tr>
+                            <tr><td class="posicion">3</td><td><b>Cualedro</b><div class="provincia">Ourense</div></td><td><span class="igual">=</span></td><td class="explica">26 días sin lluvia · historial muy alto</td></tr>
+                            <tr><td class="posicion">4</td><td><b>Verín</b><div class="provincia">Ourense</div></td><td><span class="igual">=</span></td><td class="explica">26 días sin lluvia · historial muy alto</td></tr>
+                            <tr><td class="posicion">5</td><td><b>Monterrei</b><div class="provincia">Ourense</div></td><td><span class="sube">▲ 1</span></td><td class="explica">26 días sin lluvia · historial muy alto</td></tr>
+                            <tr class="seleccionada"><td class="posicion">6</td><td><b>Oímbra</b><div class="provincia">Ourense</div></td><td><span class="sube">▲ 2</span></td><td class="explica">26 días sin lluvia · historial muy alto</td></tr>
+                            <tr><td class="posicion">7</td><td><b>Friol</b><div class="provincia">Lugo</div></td><td><span class="sube">▲ 2</span></td><td class="explica">22 días sin lluvia · historial alto</td></tr>
+                            <tr><td class="posicion">8</td><td><b>Ourense</b><div class="provincia">Ourense</div></td><td><span class="baja">▼ 1</span></td><td class="explica">26 días sin lluvia · historial muy alto</td></tr>
+                            <tr><td class="posicion">9</td><td><b>Xinzo de Limia</b><div class="provincia">Ourense</div></td><td><span class="sube">▲ 1</span></td><td class="explica">26 días sin lluvia · historial muy alto</td></tr>
+                            <tr><td class="posicion">10</td><td><b>Guntín</b><div class="provincia">Lugo</div></td><td><span class="sube">▲ 4</span></td><td class="explica">26 días sin lluvia · historial alto</td></tr>
+                        </table>
+                        <div class="ver-mas">Ver los 31 concellos de nivel alto →</div>
+                        <div class="aclaracion">
+                            Con un 1% de días con incendio, la mayoría de estos concellos no arderán este día.
+                            En 2022–2023, los 31 concellos de nivel alto de cada día concentraron cerca del <b>28%</b> de los incendios.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== FILA INFERIOR: evolución del riesgo y detalle del concello seleccionado ===== -->
+                <section class="fila">
+                    <div class="panel grafico">
+                        <h2>Riesgo medio de Galicia en los últimos 30 días</h2>
+                        <div class="subtitulo">Del 16 de julio al 14 de agosto · las líneas marcan dónde empieza cada nivel</div>
+                        <img src="../img/grafico_riesgo_30_dias.png" alt="Evolución del riesgo medio diario de Galicia en los últimos 30 días">
+                    </div>
+                    <div class="panel">
+                        <h2>Detalle: Oímbra <span class="provincia">(Ourense)</span><span class="chip">Nivel alto · posición 6</span></h2>
+                        <div class="subtitulo">Concello seleccionado en el mapa · sube 2 puestos respecto a ayer</div>
+                        <div class="datos-concello">
+                            <div class="dato">
+                                <div class="etiqueta">Días seguidos sin lluvia</div>
+                                <div class="valor">26 días</div>
+                                <div class="comentario">Media de Galicia: 25 días</div>
+                            </div>
+                            <div class="dato">
+                                <div class="etiqueta">Lluvia en los últimos 30 días</div>
+                                <div class="valor">4,8 mm</div>
+                                <div class="comentario">Con dato los 30 días</div>
+                            </div>
+                            <div class="dato">
+                                <div class="etiqueta">Historial de incendios publicado</div>
+                                <div class="valor">Muy alto</div>
+                                <div class="comentario">Entre el 5% de concellos con más incendios en agosto</div>
+                            </div>
+                            <div class="dato">
+                                <div class="etiqueta">Datos meteorológicos</div>
+                                <div class="valor">Completos</div>
+                                <div class="comentario">Estación de AEMET 2978X, a 10,4 km · dato del 9 de agosto</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+             </main>
+         </div>
+    </body>
+</html>

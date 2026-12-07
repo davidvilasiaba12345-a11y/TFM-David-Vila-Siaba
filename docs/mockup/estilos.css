@@ -1,0 +1,389 @@
+/* ===== 1. COLORES Y ESTILOS GENERALES ===== */
+:root {
+    --fondo: #F4F2EE;   /* Fondo gris cálido de la página */
+    --panel: #FFFFFF;   /* Fondo de las tarjetas y paneles */
+    --texto: #1F2328;
+    --suave: #6B6F76;   /* Textos secundarios */
+    --linea: #E3E0DA;   /* Bordes y separadores */
+    --alto: #C2410C;    /* Nivel alto */
+    --medio: #F2B544;   /* Nivel medio */
+    --bajo: #E7E5DF;    /* Nivel bajo */
+    --acento: #1E3A5F;  /* Azul de la cabecera y los botones */
+}
+
+/* Quita los márgenes que el navegador pone por defecto */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+}
+
+/* ===== 2. CABECERA ===== */
+header {
+    height: 64px;
+    background: var(--acento);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 28px;
+}
+
+.logo {
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: .06em;
+}
+
+.logo span {
+    color: var(--medio);
+}
+
+.titulo {
+    font-size: 15px;
+    opacity: .85;
+}
+
+.cab-der {
+    margin-left: auto;
+    text-align: right;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.cab-der b {
+    font-size: 14px;
+}
+
+/* ===== 3. ESTRUCTURA: LATERAL DE FILTROS + ZONA PRINCIPAL ===== */
+.cuerpo {
+    display: grid;
+    grid-template-columns: 240px 1fr;   /* Lateral fijo y el resto para la zona principal */
+    min-height: calc(100vh - 64px);     /* Llega hasta abajo de la ventana (alto total menos la cabecera) */
+}
+
+aside {
+    background: #FBFAF8;
+    border-right: 1px solid var(--linea);
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;   /* Los filtros van uno debajo de otro */
+    gap: 20px;
+}
+
+aside h3 {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--suave);
+    margin-bottom: 8px;
+}
+
+/* Desplegables y buscador (en el mockup solo se dibujan, no funcionan) */
+.control {
+    background: #fff;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    display: flex;
+    justify-content: space-between;   /* Texto a la izquierda y flecha a la derecha */
+}
+
+/* Casillas de los niveles del concello */
+.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+    font-size: 13.5px;
+}
+
+.caja {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+.boton {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 600;
+    font-size: 13.5px;
+    text-align: center;
+}
+
+.boton-principal {
+    background: var(--acento);
+    color: #fff;
+}
+
+.boton-secundario {
+    background: #fff;
+    border: 1px solid var(--acento);
+    color: var(--acento);
+}
+
+/* Nota al pie del lateral: qué significa la posición y de dónde salen los datos */
+.nota {
+    margin-top: auto;   /* La empuja al fondo del lateral */
+    font-size: 11.5px;
+    color: var(--suave);
+    line-height: 1.5;
+    border-top: 1px solid var(--linea);
+    padding-top: 14px;
+}
+
+main {
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;   /* Tarjetas, mapa y tabla, gráfico y detalle, de arriba abajo */
+    gap: 18px;
+}
+
+/* ===== 4. TARJETAS RESUMEN ===== */
+.kpis {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr 1fr;   /* La del nivel de Galicia, algo más ancha que las otras tres */
+    gap: 16px;
+}
+
+.kpi {
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);   /* Sombra muy suave para separar la tarjeta del fondo */
+}
+
+.kpi .etiqueta {
+    font-size: 12px;
+    color: var(--suave);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+.kpi .valor {
+    font-size: 30px;
+    font-weight: 800;
+    margin-top: 6px;
+}
+
+.kpi .detalle-kpi {
+    font-size: 12.5px;
+    color: var(--suave);
+    margin-top: 4px;
+}
+
+/* Tarjeta del nivel de Galicia: es la única con fondo de color, porque es la alerta principal */
+.kpi.nivel-dia {
+    background: #7F1D1D;
+    color: #fff;
+}
+
+.kpi.nivel-dia .etiqueta,
+.kpi.nivel-dia .detalle-kpi {
+    color: #FBD5C9;
+}
+
+/* Escala de cuatro segmentos: se encienden tantos como nivel tenga el día */
+.escala {
+    display: flex;
+    gap: 4px;
+    margin-top: 10px;
+}
+
+.escala div {
+    flex: 1;   /* Los cuatro segmentos con el mismo ancho */
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, .25);
+}
+
+.escala div.encendido {
+    background: #fff;
+}
+
+/* ===== 5. PANELES (mapa, tabla, gráfico y detalle) ===== */
+/* Dos columnas: la izquierda algo más estrecha (mapa y gráfico) y la derecha para la tabla y el detalle */
+.fila {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: 18px;
+}
+
+.panel {
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+}
+
+.panel h2 {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.panel .subtitulo {
+    font-size: 12px;
+    color: var(--suave);
+    margin-top: 2px;
+}
+
+/* ===== 6. MAPA ===== */
+.mapa img {
+    display: block;
+    width: 100%;          /* La imagen se adapta al ancho del panel */
+    max-width: 520px;     /* Sin pasar de este tamaño en pantallas muy anchas */
+    margin: 8px auto 0;   /* Centrada */
+}
+
+.leyenda {
+    display: flex;
+    gap: 16px;
+    font-size: 12.5px;
+    margin-top: 6px;
+}
+
+.leyenda span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ===== 7. TABLA DE CONCELLOS PRIORITARIOS ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;   /* Une los bordes de las celdas en una sola línea */
+    margin-top: 10px;
+}
+
+th {
+    text-align: left;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--suave);
+    font-weight: 600;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--linea);
+}
+
+td {
+    padding: 7px 8px;
+    border-bottom: 1px solid #F0EEE9;
+    font-size: 13.5px;
+    vertical-align: middle;
+}
+
+td.posicion {
+    width: 40px;
+    text-align: center;
+    font-weight: 800;
+    color: var(--alto);
+}
+
+.provincia {
+    font-size: 11.5px;
+    color: var(--suave);
+}
+
+.explica {
+    font-size: 12.5px;
+    color: #3B3F45;
+}
+
+/* Cambio de posición respecto a la predicción de ayer */
+.sube {
+    color: var(--alto);    /* Sube en el ranking: más riesgo */
+    font-weight: 700;
+    font-size: 12.5px;
+}
+
+.baja {
+    color: #2F6B3F;        /* Baja en el ranking: menos riesgo */
+    font-weight: 700;
+    font-size: 12.5px;
+}
+
+.igual {
+    color: var(--suave);
+}
+
+/* Fila del concello seleccionado (Oímbra) */
+.seleccionada td {
+    background: #FFF4EC;
+}
+
+.ver-mas {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--acento);
+}
+
+/* Aclaración fija debajo de la tabla para no dar una falsa seguridad */
+.aclaracion {
+    margin-top: 10px;
+    background: #F6F4F0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #4A4E55;
+}
+
+/* ===== 8. GRÁFICO DE LOS ÚLTIMOS 30 DÍAS ===== */
+.grafico img {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    margin: 10px auto 0;
+}
+
+/* ===== 9. DETALLE DEL CONCELLO SELECCIONADO ===== */
+/* Etiqueta con el nivel y la posición, junto al nombre del concello */
+.chip {
+    display: inline-block;
+    background: #FDE7DA;
+    color: var(--alto);
+    font-weight: 700;
+    font-size: 12px;
+    border-radius: 999px;   /* Bordes totalmente redondeados */
+    padding: 3px 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+/* Los cuatro datos del concello en una rejilla de dos columnas */
+.datos-concello {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+    margin-top: 14px;
+}
+
+.dato .etiqueta {
+    font-size: 11.5px;
+    color: var(--suave);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.dato .valor {
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+.dato .comentario {
+    font-size: 12px;
+    color: var(--suave);
+}

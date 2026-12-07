@@ -13,6 +13,8 @@ data/
   gold/      tabla final concello x día (no se sube)
   sample/    muestra del Gold: un concello durante 2017
 docs/entregas/   documentos de cada entrega
+docs/img/        imágenes enlazadas desde los documentos (mapa, gráfico y mockup)
+docs/mockup/     fuente HTML y CSS del mockup de la pantalla principal
 modelos/         parámetros del modelo elegidos con optuna
 notebooks/       experimentos de Machine Learning
 src/             scripts del flujo de datos, numerados en orden de ejecución
@@ -68,6 +70,8 @@ Después, los experimentos de Machine Learning están en `notebooks/03_machine_l
 **Datos (entrega 2).** `data/gold/concello_dia.parquet`: una fila por concello y día entre 2009 y 2023 (1.714.614 filas y 48 columnas), con la variable objetivo `incendio`. La predicción del día D se emite a las 8:00 del día anterior, así que cada fila solo usa datos ya publicados a esa hora: la meteorología y la sequedad de cinco días antes (con la estación usada y su distancia), el historial de incendios publicado (hasta tres años antes), el último padrón publicado y el calendario. El detalle está en [docs/entregas/02_datos_y_preparacion.md](docs/entregas/02_datos_y_preparacion.md).
 
 **Modelo (entrega 3).** Se comparan un baseline (la tasa histórica publicada de cada concello en cada mes), una regresión logística y LightGBM, con una separación temporal que deja dos años de hueco entre entrenamiento y evaluación. En el test (2022–2023), LightGBM ajustado es el mejor para anticipar qué días tienen más riesgo (ROC-AUC de 0,795) y captura casi el doble de incendios de más de 100 hectáreas, mientras que el baseline ordena algo mejor los concellos dentro de cada día. Se elige LightGBM para el producto, que recibe para cada día la posición y el nivel de riesgo de cada concello y un nivel de riesgo para toda Galicia. El detalle está en [docs/entregas/03_machine_learning.md](docs/entregas/03_machine_learning.md).
+
+**Diseño del frontal (entrega 4).** Mockup de la pantalla principal con datos reales del 14 de agosto de 2022, el día de más riesgo del test: nivel de riesgo de Galicia, mapa de los 313 concellos por nivel, tabla de concellos prioritarios con su cambio respecto al día anterior, evolución de los últimos 30 días y detalle del concello seleccionado. Los datos y las imágenes del mapa y el gráfico salen de la sección 13 del notebook. El detalle está en [docs/entregas/04_diseno_frontal_ux.md](docs/entregas/04_diseno_frontal_ux.md).
 
 ## Fuentes
 
